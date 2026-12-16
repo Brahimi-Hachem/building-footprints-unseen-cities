@@ -1,4 +1,4 @@
-"""Solution for A4. Try it yourself first: the tests are the real teacher."""
+"""Coordinates, areas and web-ready shapes."""
 
 import shapely
 
