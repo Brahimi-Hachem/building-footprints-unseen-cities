@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Khartoum buildings</title>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.22.0/dist/maplibre-gl.css">
+  <style>
+    html, body, #map { height: 100%; margin: 0; font-family: system-ui, sans-serif; }
+    #panel { position: absolute; top: 12px; left: 12px; background: white; padding: 10px 14px;
+             border-radius: 8px; box-shadow: 0 1px 6px #0005; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div id="panel">
+    <strong id="count">Loading...</strong><br>
+    <label><input type="checkbox" id="photo" checked> Satellite tile</label>
+  </div>
+  <script type="module">
+    import * as maplibregl from "https://unpkg.com/maplibre-gl@6.22.0/dist/maplibre-gl.mjs";
+
+    const tile = await (await fetch("data/tile.json")).json();
+    const buildings = await (await fetch("data/buildings.geojson")).json();
+
+    const map = new maplibregl.Map({
+      container: "map",
+      bounds: [[tile.left, tile.bottom], [tile.right, tile.top]],
+      fitBoundsOptions: { padding: 40 },
+      style: {
+        version: 8,
+        sources: {
+          osm: {
+            type: "raster",
+            tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+            tileSize: 256,
+            maxzoom: 19,
+            attribution: "© OpenStreetMap contributors | Image and labels: SpaceNet, CC BY-SA 4.0",
+          },
+        },
+        layers: [{ id: "osm", type: "raster", source: "osm" }],
+      },
+    });
+
+    map.on("load", () => {
+      map.addSource("photo", {
+        type: "image",
+        url: "data/tile.png",
+        coordinates: [  // top-left, top-right, bottom-right, bottom-left
+          [tile.left, tile.top], [tile.right, tile.top],
+          [tile.right, tile.bottom], [tile.left, tile.bottom],
+        ],
+      });
+      map.addLayer({ id: "photo", type: "raster", source: "photo" });
+
+      map.addSource("buildings", { type: "geojson", data: buildings });
+      map.addLayer({
+        id: "buildings", type: "fill", source: "buildings",
+        paint: { "fill-color": "#ffd400", "fill-opacity": 0.3 },
+      });
+      map.addLayer({
+        id: "outlines", type: "line", source: "buildings",
+        paint: { "line-color": "#ffd400", "line-width": 2 },
+      });
+      document.getElementById("count").textContent = `${buildings.features.length} buildings`;
+    });
+
+    map.on("click", "buildings", (event) => {
+      const b = event.features[0].properties;
+      const note = b.cut_by_edge ? "<br>Cut by the tile edge" : "";
+      new maplibregl.Popup()
+        .setLngLat(event.lngLat)
+        .setHTML(`Building ${b.building_id}<br><strong>${b.area_m2} m²</strong>${note}`)
+        .addTo(map);
+    });
+
+    document.getElementById("photo").addEventListener("change", (event) => {
+      map.setLayoutProperty("photo", "visibility", event.target.checked ? "visible" : "none");
+    });
+  </script>
+</body>
+</html>

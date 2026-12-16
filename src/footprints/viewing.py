@@ -1,6 +1,5 @@
 """Make satellite images readable on a screen."""
 
-from matplotlib import image
 import numpy as np
 
 
@@ -23,5 +22,4 @@ def stretch_to_uint8(image, low=2, high=98):
 
         result[i][~has_data] = 0
 
-    
     return result
