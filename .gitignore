@@ -1,5 +1,6 @@
 .venv/
 data/raw/
+data/prepared/
 outputs/
 __pycache__/
 *.egg-info/
