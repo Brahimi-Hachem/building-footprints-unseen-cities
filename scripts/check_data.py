@@ -1,17 +1,18 @@
-"""Check that the Khartoum images and labels are complete."""
+"""Check that the images and labels of one city are complete."""
 
-from footprints.paths import KHARTOUM, image_path, label_path
+import sys
 
-images = list((KHARTOUM / "RGB-PanSharpen").glob("*.tif"))
-labels = list((KHARTOUM / "geojson" / "buildings").glob("*.geojson"))
-print("images:", len(images))
-print("labels:", len(labels))
+from footprints.paths import image_path, label_path, tile_numbers
 
-numbers = [path.stem.split("img")[-1] for path in images]
-missing = [n for n in numbers if not label_path(n).exists()]
+EXPECTED = {"khartoum": 1012, "paris": 1148, "vegas": 3851}
+
+city = sys.argv[1] if len(sys.argv) > 1 else "khartoum"
+numbers = tile_numbers(city)
+missing = [n for n in numbers if not label_path(n, city).exists()]
+size_mb = sum(image_path(n, city).stat().st_size for n in numbers) / 1e6
+print("city:", city)
+print("images:", len(numbers))
 print("images without a label file:", len(missing))
-size_mb = sum(path.stat().st_size for path in images) / 1e6
 print(f"image size: {size_mb:.0f} MB")
-assert len(images) == len(labels) == 1012 and not missing, "Extract the archive again (A2, step 5)"
-assert image_path(134).exists()
+assert len(numbers) == EXPECTED[city] and not missing, "Extract the archive again"
 print("data check OK")
