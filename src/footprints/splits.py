@@ -40,9 +40,14 @@ def split_blocks(blocks, val=0.15, test=0.15, seed=0):
 
 
 def load_split(split, city=None, open_the_unseen_city=False):
-    """Return [(city, number, block), ...] for one split."""
+    """Return [(city, number, block), ...] for one split.
+
+    Without a city: Paris and Las Vegas, or Khartoum for "unseen". Shanghai joined later,
+    for one experiment, so it only comes when it is asked for by name.
+    """
     if split == "unseen" and not open_the_unseen_city:
         raise PermissionError("Khartoum is locked. Open it once, in chapter B8.")
     with open(SPLITS_FILE, newline="", encoding="utf-8") as file:
         rows = [r for r in csv.DictReader(file) if r["split"] == split]
-    return [(r["city"], int(r["number"]), r["block"]) for r in rows if city in (None, r["city"])]
+    cities = [city] if city else ["paris", "vegas", "khartoum"]
+    return [(r["city"], int(r["number"]), r["block"]) for r in rows if r["city"] in cities]

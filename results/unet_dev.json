@@ -1,0 +1,31 @@
+{
+  "run": "unet",
+  "split": "dev",
+  "recipe": {
+    "threshold": 0.5,
+    "min_area_m2": 10,
+    "simplify_m": 0.3
+  },
+  "cities": {
+    "khartoum": {
+      "tiles": 221,
+      "blocks": 28,
+      "real_buildings": 5263,
+      "drawn_buildings": 1711,
+      "precision": 0.193,
+      "recall": 0.063,
+      "f1": 0.095,
+      "f1_interval_95": [
+        0.079,
+        0.112
+      ],
+      "area_ratio": 0.1,
+      "merged_share": 0.006,
+      "recall_by_size": {
+        "under 50 m2": 0.065,
+        "50 to 200 m2": 0.075,
+        "over 200 m2": 0.051
+      }
+    }
+  }
+}

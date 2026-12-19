@@ -13,6 +13,7 @@ CITIES = {
     "vegas": "AOI_2_Vegas",
     "paris": "AOI_3_Paris",
     "khartoum": "AOI_5_Khartoum",
+    "shanghai": "AOI_4_Shanghai",
 }
 
 

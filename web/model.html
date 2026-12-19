@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Khartoum: model against human labels</title>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.22.0/dist/maplibre-gl.css">
+  <style>
+    html, body, #map { height: 100%; margin: 0; font-family: system-ui, sans-serif; }
+    #panel { position: absolute; top: 12px; left: 12px; width: 320px; max-height: calc(100% - 44px);
+             box-sizing: border-box; overflow: auto; background: white; color: #222;
+             padding: 10px 14px; border-radius: 8px; box-shadow: 0 1px 6px #0005; font-size: 14px; }
+    #panel label { display: block; margin: 4px 0; }
+    #panel table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    #panel th, #panel td { text-align: left; vertical-align: top; padding: 2px 6px 2px 0; }
+    #panel p { margin: 8px 0; }
+    #panel td:nth-child(n+2) { white-space: nowrap; }
+    @media (max-width: 600px) {  /* a phone: map on top, text below */
+      #map { height: 55%; }
+      #panel { position: static; width: 100%; max-height: none; border-radius: 0; box-shadow: none; }
+    }
+    .key { display: inline-block; width: 12px; height: 12px; border: 3px solid; margin-right: 4px; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div id="panel">
+    <strong>Finding buildings in a city the model never saw</strong>
+    <p>A model learned from Las Vegas and Paris. How well does it work in Khartoum,
+      and how much do a few local labels help?</p>
+    <label><input type="radio" name="model" value="before" checked> First model, never saw Khartoum</label>
+    <label><input type="radio" name="model" value="after"> After 100 labelled Khartoum tiles
+      <br><small>(this one also learned from Shanghai)</small></label>
+    <p id="score">Loading...</p>
+    <p><span class="key" style="border-color:#00e676"></span>matches a human label
+      <span class="key" style="border-color:#ff9100; margin-left:8px"></span>no match</p>
+    <label><input type="checkbox" data-layers="real">
+      <span class="key" style="border-color:#40c4ff"></span>Show human labels</label>
+    <label><input type="checkbox" data-layers="photo" checked> Show satellite image (2015)</label>
+    <table>
+      <thead><tr><th>First model</th><th>F1</th><th>95% interval</th></tr></thead>
+      <tbody id="cities"></tbody>
+      <thead><tr><th>Khartoum, final test</th><th>F1</th><th></th></tr></thead>
+      <tbody id="khartoum"></tbody>
+    </table>
+    <p><small>F1 per building: 1 is perfect, 0 is nothing right. The final test uses
+      <span id="tiles"></span> Khartoum tiles that had no part in any choice. The block on the map is
+      not one of them, and no model trained on it.</small></p>
+    <small>Images from before the war that began in 2023. Not for decisions on the ground.</small>
+  </div>
+  <script type="module">
+    import * as maplibregl from "https://unpkg.com/maplibre-gl@6.22.0/dist/maplibre-gl.mjs";
+
+    const read = async (name) => (await fetch(`data/${name}`)).json();
+    const [facts, before, after, real] = await Promise.all(
+      [read("block.json"), read("before.geojson"), read("after.geojson"), read("real.geojson")]);
+
+    for (const table of ["cities", "khartoum"]) {
+      for (const line of facts[table]) {
+        const row = document.getElementById(table).insertRow();
+        row.insertCell().innerHTML = `${line.name}<br><small>${line.role}</small>`;
+        row.insertCell().textContent = line.f1.toFixed(3);
+        row.insertCell().textContent = `${line.low.toFixed(3)} to ${line.high.toFixed(3)}`;
+      }
+    }
+    document.getElementById("tiles").textContent = facts.final_tiles;
+    const tellScore = (model) => {
+      document.getElementById("score").textContent =
+        `On this block: F1 ${facts.block_f1[model].toFixed(3)}. Click a shape to read its area.`;
+    };
+    tellScore("before");
+
+    const map = new maplibregl.Map({
+      container: "map",
+      bounds: [[facts.left, facts.bottom], [facts.right, facts.top]],
+      fitBoundsOptions: {  // on a wide screen the panel covers the left side
+        padding: { top: 20, right: 20, bottom: 30, left: innerWidth > 600 ? 350 : 20 },
+      },
+      style: {
+        version: 8,
+        sources: {
+          osm: {
+            type: "raster",
+            tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+            tileSize: 256,
+            maxzoom: 19,
+            attribution: "© OpenStreetMap contributors | Image and labels: SpaceNet, CC BY-SA 4.0",
+          },
+        },
+        layers: [{ id: "osm", type: "raster", source: "osm" }],
+      },
+    });
+
+    map.on("load", () => {
+      map.addSource("photo", {
+        type: "image",
+        url: "data/block.webp",
+        coordinates: [  // top-left, top-right, bottom-right, bottom-left
+          [facts.left, facts.top], [facts.right, facts.top],
+          [facts.right, facts.bottom], [facts.left, facts.bottom],
+        ],
+      });
+      map.addLayer({ id: "photo", type: "raster", source: "photo" });
+
+      const matched = ["case", ["get", "found"], "#00e676", "#ff9100"];
+      const colours = { before: matched, after: matched, real: "#40c4ff" };
+      for (const [name, data] of [["real", real], ["before", before], ["after", after]]) {
+        map.addSource(name, { type: "geojson", data });
+        const on = document.querySelector(`input[value=${name}], input[data-layers=${name}]`).checked;
+        const layout = { visibility: on ? "visible" : "none" };
+        map.addLayer({ id: `${name}-fill`, type: "fill", source: name, layout,
+          paint: { "fill-color": colours[name], "fill-opacity": 0.15 } });
+        map.addLayer({ id: name, type: "line", source: name, layout,
+          paint: { "line-color": colours[name], "line-width": 2 } });
+      }
+    });
+
+    for (const name of ["before", "after"]) {
+      map.on("click", `${name}-fill`, (event) => {
+        const shape = event.features[0].properties;
+        new maplibregl.Popup()
+          .setLngLat(event.lngLat)
+          .setHTML(`<strong>${shape.area_m2} m²</strong><br>` +
+            (shape.found ? "Matches a human label" : "No matching label"))
+          .addTo(map);
+      });
+    }
+
+    const show = (name, visible) => {
+      for (const id of [name, `${name}-fill`]) {
+        if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", visible ? "visible" : "none");
+      }
+    };
+    for (const box of document.querySelectorAll("input[type=checkbox]")) {
+      box.addEventListener("change", () => show(box.dataset.layers, box.checked));
+    }
+    for (const button of document.querySelectorAll("input[type=radio]")) {
+      button.addEventListener("change", () => {
+        for (const name of ["before", "after"]) show(name, name === button.value);
+        tellScore(button.value);
+      });
+    }
+  </script>
+</body>
+</html>

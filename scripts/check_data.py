@@ -4,7 +4,7 @@ import sys
 
 from footprints.paths import image_path, label_path, tile_numbers
 
-EXPECTED = {"khartoum": 1012, "paris": 1148, "vegas": 3851}
+EXPECTED = {"khartoum": 1012, "paris": 1148, "vegas": 3851, "shanghai": 4582}
 
 city = sys.argv[1] if len(sys.argv) > 1 else "khartoum"
 numbers = tile_numbers(city)

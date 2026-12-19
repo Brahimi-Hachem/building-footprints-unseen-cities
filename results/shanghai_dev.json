@@ -1,0 +1,31 @@
+{
+  "run": "shanghai",
+  "split": "dev",
+  "recipe": {
+    "threshold": 0.5,
+    "min_area_m2": 10,
+    "simplify_m": 0
+  },
+  "cities": {
+    "khartoum": {
+      "tiles": 221,
+      "blocks": 28,
+      "real_buildings": 5263,
+      "drawn_buildings": 2198,
+      "precision": 0.318,
+      "recall": 0.133,
+      "f1": 0.187,
+      "f1_interval_95": [
+        0.153,
+        0.232
+      ],
+      "area_ratio": 0.27,
+      "merged_share": 0.045,
+      "recall_by_size": {
+        "under 50 m2": 0.084,
+        "50 to 200 m2": 0.155,
+        "over 200 m2": 0.169
+      }
+    }
+  }
+}

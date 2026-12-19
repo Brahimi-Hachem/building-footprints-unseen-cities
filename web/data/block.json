@@ -1,0 +1,73 @@
+{
+  "left": 32.5560384,
+  "top": 15.5383811999,
+  "right": 32.5648134,
+  "bottom": 15.5296061999,
+  "block": "khartoum_r23_c08",
+  "block_f1": {
+    "before": 0.109,
+    "after": 0.414
+  },
+  "after": "local_100_0",
+  "cities": [
+    {
+      "name": "Las Vegas",
+      "role": "training city, new blocks",
+      "f1": 0.871,
+      "low": 0.856,
+      "high": 0.886
+    },
+    {
+      "name": "Paris",
+      "role": "training city, new blocks",
+      "f1": 0.695,
+      "low": 0.629,
+      "high": 0.743
+    },
+    {
+      "name": "Khartoum",
+      "role": "never seen, whole city",
+      "f1": 0.135,
+      "low": 0.119,
+      "high": 0.155
+    }
+  ],
+  "khartoum": [
+    {
+      "name": "First model",
+      "role": "no Khartoum tiles",
+      "f1": 0.152,
+      "low": 0.122,
+      "high": 0.185
+    },
+    {
+      "name": "Best of three new trainings",
+      "role": "no Khartoum tiles",
+      "f1": 0.256,
+      "low": 0.217,
+      "high": 0.298
+    },
+    {
+      "name": "After 25 local tiles",
+      "role": "average of 5 draws",
+      "f1": 0.412,
+      "low": 0.376,
+      "high": 0.447
+    },
+    {
+      "name": "After 50 local tiles",
+      "role": "average of 5 draws",
+      "f1": 0.443,
+      "low": 0.41,
+      "high": 0.474
+    },
+    {
+      "name": "After 100 local tiles",
+      "role": "average of 5 draws",
+      "f1": 0.453,
+      "low": 0.42,
+      "high": 0.485
+    }
+  ],
+  "final_tiles": 421
+}

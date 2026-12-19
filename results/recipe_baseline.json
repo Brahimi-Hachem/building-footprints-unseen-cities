@@ -1,0 +1,5 @@
+{
+  "threshold": 0.5,
+  "min_area_m2": 40,
+  "simplify_m": 1.0
+}

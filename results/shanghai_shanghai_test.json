@@ -1,0 +1,31 @@
+{
+  "run": "shanghai",
+  "split": "test",
+  "recipe": {
+    "threshold": 0.5,
+    "min_area_m2": 10,
+    "simplify_m": 0
+  },
+  "cities": {
+    "shanghai": {
+      "tiles": 685,
+      "blocks": 54,
+      "real_buildings": 10567,
+      "drawn_buildings": 7220,
+      "precision": 0.643,
+      "recall": 0.44,
+      "f1": 0.522,
+      "f1_interval_95": [
+        0.5,
+        0.545
+      ],
+      "area_ratio": 0.98,
+      "merged_share": 0.331,
+      "recall_by_size": {
+        "under 50 m2": 0.23,
+        "50 to 200 m2": 0.493,
+        "over 200 m2": 0.678
+      }
+    }
+  }
+}

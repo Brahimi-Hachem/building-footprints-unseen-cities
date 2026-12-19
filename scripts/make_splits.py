@@ -9,7 +9,7 @@ from footprints.splits import SPLITS_FILE, block_names, split_blocks
 import rasterio
 
 rows = []
-for city in ("paris", "vegas", "khartoum"):
+for city in ("paris", "vegas", "khartoum", "shanghai"):
     numbers = tile_numbers(city)
     corners = []
     for number in numbers:

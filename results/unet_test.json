@@ -1,0 +1,51 @@
+{
+  "run": "unet",
+  "split": "test",
+  "recipe": {
+    "threshold": 0.5,
+    "min_area_m2": 10,
+    "simplify_m": 0.3
+  },
+  "cities": {
+    "paris": {
+      "tiles": 188,
+      "blocks": 14,
+      "real_buildings": 2497,
+      "drawn_buildings": 1998,
+      "precision": 0.781,
+      "recall": 0.625,
+      "f1": 0.695,
+      "f1_interval_95": [
+        0.629,
+        0.743
+      ],
+      "area_ratio": 0.97,
+      "merged_share": 0.147,
+      "recall_by_size": {
+        "under 50 m2": 0.275,
+        "50 to 200 m2": 0.778,
+        "over 200 m2": 0.717
+      }
+    },
+    "vegas": {
+      "tiles": 587,
+      "blocks": 41,
+      "real_buildings": 17429,
+      "drawn_buildings": 15105,
+      "precision": 0.938,
+      "recall": 0.813,
+      "f1": 0.871,
+      "f1_interval_95": [
+        0.856,
+        0.886
+      ],
+      "area_ratio": 0.99,
+      "merged_share": 0.042,
+      "recall_by_size": {
+        "under 50 m2": 0.324,
+        "50 to 200 m2": 0.941,
+        "over 200 m2": 0.981
+      }
+    }
+  }
+}
