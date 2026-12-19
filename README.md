@@ -154,3 +154,5 @@ Paper: Van Etten, Lindenbaum and Bacastow, "SpaceNet: A Remote Sensing Dataset a
 https://arxiv.org/abs/1807.01232.
 Network code: [segmentation-models-pytorch](https://github.com/qubvel-org/segmentation_models.pytorch) and PyTorch.
 Street map: OpenStreetMap contributors.
+
+Built with the help of AI tools.
