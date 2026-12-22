@@ -46,7 +46,7 @@ def load_split(split, city=None, open_the_unseen_city=False):
     for one experiment, so it only comes when it is asked for by name.
     """
     if split == "unseen" and not open_the_unseen_city:
-        raise PermissionError("Khartoum is locked. Open it once, in chapter B8.")
+        raise PermissionError("Khartoum is locked. Open it once.")
     with open(SPLITS_FILE, newline="", encoding="utf-8") as file:
         rows = [r for r in csv.DictReader(file) if r["split"] == split]
     cities = [city] if city else ["paris", "vegas", "khartoum"]

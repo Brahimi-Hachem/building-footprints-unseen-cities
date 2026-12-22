@@ -68,6 +68,8 @@ Human masks sent through the same steps get 0.987 in Khartoum, so the low score 
   that score, but these tiles were not completely untouched.
 - The pool had 220 usable tiles, so two draws of 100 share almost half of their tiles.
   The spread between them looks smaller than it would in a larger pool.
+- The Las Vegas and Paris test blocks all touch training blocks, with no gap tiles between them, so their
+  scores may be a little optimistic. Gap tiles were used in Khartoum only.
 - Each of the larger trainings was run from one starting seed. That luck is not in the intervals.
 - The winner was chosen with the 221 labelled DEV tiles. "0 local tiles" means 0 for training.
 - Some labels go around a whole row of houses, which no model of single houses can match.

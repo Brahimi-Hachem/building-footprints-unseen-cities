@@ -22,6 +22,7 @@ The weights are not in the repository.
 ## Results
 
 F1 per building. A match needs an IoU of at least 0.5. Intervals: 95%, bootstrap over blocks of tiles.
+The Las Vegas and Paris test blocks touch training blocks (no gap), so their scores may be a little optimistic.
 
 | Model | Test | Tiles | F1 | 95% interval |
 |---|---|---|---|---|

@@ -58,7 +58,8 @@ satellite image -> contrast stretch -> U-Net -> chance per pixel -> shapes in me
 ```
 
 - The network is a U-Net. Its encoder, a ResNet-34, started from ordinary photos (ImageNet).
-- Tiles are split by blocks of neighbouring tiles, so the test streets are not next to the training streets.
+- In Las Vegas and Paris, tiles are split by blocks of neighbouring tiles, so a tile and most of its neighbours
+  are on the same side. The blocks themselves touch: every test block is next to a training block.
 - The threshold and the polygon settings are chosen on Las Vegas and Paris only.
 - Khartoum is cut into three zones: one to choose between models, one that gives training tiles,
   and one locked for the final test. Tiles on the border between zones are not used.
@@ -141,6 +142,8 @@ for yourself, move these two files away first.
 - One unseen city and one kind of image. Other cities can be easier or harder.
 - The final test tiles were part of the first whole-city score of the first model.
   Nothing was chosen with that score, but they were not completely untouched.
+- The Las Vegas and Paris test blocks touch training blocks, with no gap between them. Streets and roofs
+  continue across that border, so those two scores may be a little optimistic. Only Khartoum has gap tiles.
 - Each of the larger trainings was run once, from one starting seed. The intervals do not include that luck.
 - The images are from 2015 and 2016. They do not show Khartoum today.
 - For research and learning. Not for emergency, property, legal or military decisions.
